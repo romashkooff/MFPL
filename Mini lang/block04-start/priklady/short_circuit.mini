@@ -1,0 +1,6 @@
+fun value(x) { print x; return x; }
+fun main() {
+  print false and (1 / 0 == 0);
+  print true or (1 / 0 == 0);
+  print value(1) + value(2);
+}
