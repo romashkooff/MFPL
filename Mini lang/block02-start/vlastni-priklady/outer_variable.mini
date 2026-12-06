@@ -1,0 +1,10 @@
+fun main() {
+  var outerValue = 0;
+  {
+    var innerValue = 42;
+    {
+      outerValue = innerValue;
+    }
+  }
+  print outerValue;
+}

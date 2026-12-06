@@ -1,0 +1,8 @@
+fun main() {
+  {
+    var blockValue = 11;
+  }
+  {
+    blockValue = 22;
+  }
+}
