@@ -102,12 +102,77 @@ class FunctionEmitter {
 public:
   explicit FunctionEmitter(std::ostringstream &output) : output_(output) {}
 
-  void emitStatement(const Statement &statement,
-                     const std::size_t indentation = 2) {
-    (void)statement;
-    (void)indentation;
-    throw CompileError(Phase::Codegen,
-                       "TODO BLOCK03: implement emitStatement");
+  void emitStatement(const Statement &statement, const std::size_t indentation = 2) {
+    if (const auto *print = std::get_if<PrintStatement>(&statement.node)) {
+      const auto value = emitExpression(print->expression, indentation);
+      writeLine(indentation, "mini::printValue(" + value + ");");
+      return;
+    }
+
+    if (const auto *variable = std::get_if<VarStatement>(&statement.node)) {
+      const SymbolId id = variable->resolved_id.value();
+      const auto name = generatedVariableName(id);
+      const auto initializer = emitExpression(variable->initializer, indentation);
+      writeLine(indentation, "[[maybe_unused]] mini::Value " + name + " = " + initializer + ";");
+      return;
+    }
+
+    if (const auto *assignment = std::get_if<AssignmentStatement>(&statement.node)) {
+      const SymbolId id = assignment->resolved_id.value();
+      const auto name = generatedVariableName(id);
+      const auto value = emitExpression(assignment->value, indentation);
+      writeLine(indentation, name + " = " + value + ";");
+      return;
+    }
+
+    if (const auto *expression = std::get_if<ExpressionStatement>(&statement.node)) {
+      const auto value = emitExpression(expression->expression, indentation);
+      writeLine(indentation, "(void)" + value + ";");
+      return;
+    }
+
+    if (const auto *result = std::get_if<ReturnStatement>(&statement.node)) {
+      const auto value = emitExpression(result->expression, indentation);
+      writeLine(indentation, "return " + value + ";");
+      return;
+    }
+
+    if (const auto *conditional = std::get_if<IfStatement>(&statement.node)) {
+      const auto condition = emitExpression(conditional->condition, indentation);
+      writeLine(indentation, "if (mini::requireBool(" + condition + ", \"if condition\")) {");
+      emitBlockContents(*conditional->then_branch, indentation + 2);
+      if (conditional->else_branch != nullptr) {
+        writeLine(indentation, "} else {");
+        emitBlockContents(*conditional->else_branch, indentation + 2);
+      }
+      writeLine(indentation, "}");
+      return;
+    }
+
+    if (const auto *loop = std::get_if<WhileStatement>(&statement.node)) {
+      const auto body_indentation = indentation + 2;
+      writeLine(indentation, "while (true) {");
+      const auto condition = emitExpression(loop->condition, body_indentation);
+      writeLine(body_indentation, "if (!mini::requireBool(" + condition + ", \"for condition\")) {");
+      writeLine(body_indentation + 2, "break;");
+      writeLine(body_indentation, "}");
+      emitBlockContents(*loop->body, body_indentation);
+      writeLine(indentation, "}");
+      return;
+    }
+
+    if (std::holds_alternative<BlockStatement>(statement.node)) {
+      writeLine(indentation, "{");
+      emitBlockContents(statement, indentation + 2);
+      writeLine(indentation, "}");
+      return;
+    }
+
+    if (std::holds_alternative<ForStatement>(statement.node)) {
+      throw CompileError(Phase::Codegen, "for statement reached code generation before lowering");
+    }
+
+    throw CompileError(Phase::Codegen, "unsupported statement node");
   }
 
 private:
