@@ -1,0 +1,12 @@
+fun getValue() {
+  print 10;
+  return 42;
+}
+
+fun answer() {
+  return getValue();
+}
+
+fun main() {
+  print answer();
+}
