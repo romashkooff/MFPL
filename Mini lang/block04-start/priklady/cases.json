@@ -1,0 +1,9 @@
+[
+  {"file":"values.mini","command":"run","stdout":"7\n2.5\nMini language\ntrue\ntrue\nfalse\ntrue\nfalse\ntrue\n","stderr_contains":"","exit":0},
+  {"file":"short_circuit.mini","command":"run","stdout":"false\ntrue\n1\n2\n3\n","stderr_contains":"","exit":0},
+  {"file":"bad_type.mini","command":"run","stdout":"","stderr_contains":"runtime: operator '+' expects two numbers or two strings\n","exit":1},
+  {"file":"zero.mini","command":"run","stdout":"","stderr_contains":"runtime: division by zero\n","exit":1},
+  {"file":"type_before_zero.mini","command":"run","stdout":"","stderr_contains":"runtime: left operand of '/' must be number\n","exit":1},
+  {"file":"operators.mini","command":"run","stdout":"10\n6\n16\n4\nfalse\ntrue\ntrue\ntrue\ntrue\ntrue\n","stderr_contains":"","exit":0},
+  {"file":"right_type_error.mini","command":"run","stdout":"","stderr_contains":"runtime: right operand of '-' must be number\n","exit":1}
+]
