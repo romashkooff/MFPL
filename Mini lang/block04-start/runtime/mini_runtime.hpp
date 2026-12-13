@@ -53,10 +53,67 @@ enum class BinaryValueOp {
 // BEGIN STUDENT TASK B04
 inline Value applyBinary(const BinaryValueOp operation,
                          const Value &left, const Value &right) {
-  (void)operation;
-  (void)left;
-  (void)right;
-  throw RuntimeError("TODO BLOCK04: implement applyBinary");
+  switch (operation) {
+  case BinaryValueOp::Add: {
+    const auto *left_number = std::get_if<double>(&left);
+    const auto *right_number = std::get_if<double>(&right);
+    if (left_number != nullptr && right_number != nullptr) {
+      return Value{*left_number + *right_number};
+    }
+
+    const auto *left_string = std::get_if<std::string>(&left);
+    const auto *right_string = std::get_if<std::string>(&right);
+    if (left_string != nullptr && right_string != nullptr) {
+      return Value{*left_string + *right_string};
+    }
+
+    throw RuntimeError("operator '+' expects two numbers or two strings");
+  }
+  case BinaryValueOp::Subtract: {
+    const double left_number = requireNumber(left, "left operand of '-'");
+    const double right_number = requireNumber(right, "right operand of '-'");
+    return Value{left_number - right_number};
+  }
+  case BinaryValueOp::Multiply: {
+    const double left_number = requireNumber(left, "left operand of '*'");
+    const double right_number = requireNumber(right, "right operand of '*'");
+    return Value{left_number * right_number};
+  }
+  case BinaryValueOp::Divide: {
+    const double left_number = requireNumber(left, "left operand of '/'");
+    const double right_number = requireNumber(right, "right operand of '/'");
+    if (right_number == 0.0) {
+      throw RuntimeError("division by zero");
+    }
+    return Value{left_number / right_number};
+  }
+  case BinaryValueOp::Less: {
+    const double left_number = requireNumber(left, "left operand of '<'");
+    const double right_number = requireNumber(right, "right operand of '<'");
+    return Value{left_number < right_number};
+  }
+  case BinaryValueOp::LessEqual: {
+    const double left_number = requireNumber(left, "left operand of '<='");
+    const double right_number = requireNumber(right, "right operand of '<='");
+    return Value{left_number <= right_number};
+  }
+  case BinaryValueOp::Greater: {
+    const double left_number = requireNumber(left, "left operand of '>'");
+    const double right_number = requireNumber(right, "right operand of '>'");
+    return Value{left_number > right_number};
+  }
+  case BinaryValueOp::GreaterEqual: {
+    const double left_number = requireNumber(left, "left operand of '>='");
+    const double right_number = requireNumber(right, "right operand of '>='");
+    return Value{left_number >= right_number};
+  }
+  case BinaryValueOp::Equal:
+    return Value{left == right};
+  case BinaryValueOp::NotEqual:
+    return Value{left != right};
+  }
+
+  throw RuntimeError("unsupported binary operation");
 }
 // END STUDENT TASK B04
 
